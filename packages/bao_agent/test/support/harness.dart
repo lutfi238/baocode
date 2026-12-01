@@ -36,6 +36,7 @@ class Harness {
     String? systemPrompt,
     String? coreSystemPrompt,
     String? appendSystemPrompt,
+    SubagentDispatch? dispatchSubagent,
   }) async {
     final root =
         from?.root ??
@@ -83,6 +84,7 @@ class Harness {
       ),
       send: harness._receive,
       clientFactory: (_) => fake,
+      dispatchSubagent: dispatchSubagent,
     );
     return harness;
   }

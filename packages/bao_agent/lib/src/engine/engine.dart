@@ -208,12 +208,14 @@ class AgentEngine {
     this.options, {
     required void Function(Map<String, Object?> message) send,
     ModelClient Function(ApiConfig config)? clientFactory,
+    SubagentDispatch? dispatchSubagent,
   }) : _send = send {
     session = AgentSession(
       options: options,
       emit: send,
       hostRequest: _hostRequest,
       clientFactory: clientFactory,
+      dispatchSubagent: dispatchSubagent,
     );
     session.onTaskEnded = _taskEnded;
     session.onAgentMessage = _agentMessage;

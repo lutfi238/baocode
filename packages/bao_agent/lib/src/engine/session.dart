@@ -25,6 +25,7 @@ import '../util/cancel.dart';
 import '../util/ids.dart';
 import '../util/json.dart';
 import '../util/processes.dart';
+import 'agent_loop.dart' show SubagentDispatch;
 import 'agent_run.dart';
 import 'checkpoints.dart';
 import 'context.dart';
@@ -217,6 +218,7 @@ class AgentSession {
     required this.options,
     required this._emit,
     required this.hostRequest,
+    this.dispatchSubagent,
     ModelClient Function(ApiConfig config)? clientFactory,
   }) : cwd = p.normalize(options.cwd),
        _clientFactory = clientFactory ?? AnthropicClient.new {
@@ -244,6 +246,7 @@ class AgentSession {
   late final String sessionId;
   final void Function(Map<String, Object?>) _emit;
   final ModelClient Function(ApiConfig config) _clientFactory;
+  final SubagentDispatch? dispatchSubagent;
 
   /// Sends a control request to the host and waits for its answer.
   final Future<Map<String, Object?>> Function(

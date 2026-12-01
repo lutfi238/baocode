@@ -485,7 +485,7 @@ class SubagentJob {
         model: model,
         takeQueued: _takeInbox,
       );
-      result = await loop.runTurn(task.cancel);
+      result = await loop.runSubagentTurn(task.cancel);
     } on Cancelled {
       result = const LoopResult(
         reason: 'interrupted',

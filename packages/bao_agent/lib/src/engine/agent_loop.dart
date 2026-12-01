@@ -38,6 +38,23 @@ class ToolSet {
   ];
 }
 
+/// A host may hand a subagent's turn to a native runtime instead of an API.
+/// Returning null leaves the turn to the regular model loop.
+typedef SubagentDispatch =
+    Future<String> Function(SubagentRequest request)? Function(String model);
+
+typedef SubagentRequest = ({
+  String system,
+  List<Map<String, Object?>> messages,
+  List<Map<String, Object?>> tools,
+  CancelToken cancel,
+  Future<({Object content, bool isError})> Function(
+    String name,
+    Map<String, Object?> input,
+  )
+  callTool,
+});
+
 /// How an agent's turn ended.
 class LoopResult {
   const LoopResult({
@@ -73,6 +90,7 @@ class _Call {
 
   /// The result's content, as the model is sent it.
   Object? sent;
+  bool isError = false;
 }
 
 /// What a request to the model came to.
@@ -114,6 +132,63 @@ class AgentLoop {
   /// The messages sent while the turn runs, to be taken up between its
   /// tool calls (the main agent's).
   final List<Map<String, Object?>> Function()? takeQueued;
+
+  Future<LoopResult> runSubagentTurn(CancelToken taskCancel) async {
+    final dispatch = session.dispatchSubagent?.call(model);
+    if (dispatch == null) return runTurn(taskCancel);
+    final cancel = CancelToken(taskCancel);
+    final clock = Stopwatch()..start();
+    final recorder = MessageAccumulator()..id = 'msg_${randomId(20)}';
+    Future<void> pendingTool = Future.value();
+    try {
+      final text = await dispatch((
+        system: [
+          ...prompt.system,
+          ...prompt.reminders,
+          prompt.context,
+        ].join('\n\n'),
+        messages: [
+          for (final entry in store.chain)
+            if (entry['message'] case final Map<String, Object?> message)
+              message,
+        ],
+        tools: tools.toApi(session),
+        cancel: cancel,
+        callTool: (name, input) {
+          final result = pendingTool.then((_) async {
+            cancel.check();
+            final id = 'toolu_${randomId(20)}';
+            final call = _Call(id, name, input);
+            _keepBlock(recorder, {
+              'type': 'tool_use',
+              'id': id,
+              'name': name,
+              'input': input,
+            });
+            if (await _runCall(call, cancel)) {
+              cancel.cancel('hook stopped the turn');
+            }
+            cancel.check();
+            return (content: call.sent ?? '(no output)', isError: call.isError);
+          });
+          pendingTool = result.then<void>((_) {}, onError: (Object _) {});
+          return result;
+        },
+      ));
+      cancel.check();
+      _keepBlock(recorder, {'type': 'text', 'text': text});
+      return LoopResult(
+        reason: 'end_turn',
+        lastText: text,
+        requests: 1,
+        usage: const {},
+        apiDuration: clock.elapsed,
+      );
+    } finally {
+      cancel.cancel();
+      await pendingTool;
+    }
+  }
 
   bool get isMain => run.isMain;
 
@@ -919,6 +994,7 @@ class AgentLoop {
       if (output.isError) 'is_error': true,
     };
     call.sent = block['content'];
+    call.isError = output.isError;
     final entry = store.append({
       'type': 'user',
       'message': {

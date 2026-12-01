@@ -5,8 +5,12 @@ import 'package:bao_agent/bao_agent.dart';
 
 import '../../bash_exe/bao_bash.dart';
 import '../../models/launch_environment.dart';
+import '../../models/model_provider.dart';
+import '../../models/model_providers.dart';
 import '../../network/network_proxy_io.dart';
 import '../../network/tls.dart';
+import '../antigravity/agy_runtime_io.dart';
+import '../antigravity/agy_subagent_io.dart';
 import 'claude_code_transport.dart';
 import 'claude_core_setting.dart';
 import 'claude_environment.dart';
@@ -38,7 +42,22 @@ class DartCoreTransport implements ClaudeCodeTransport {
     }
     final options = await engineOptions(launch);
     try {
-      return DartCoreTransport._(await AgentIsolate.spawn(options));
+      final models = {
+        for (final provider in ModelProviders.current.providers)
+          for (final model in provider.models)
+            if (provider.protocolOf(model) == ProviderProtocol.agy)
+              modelRef(provider.id, model.id): model.id,
+      };
+      final dispatch = models.isEmpty
+          ? null
+          : AgySubagentDispatch(
+              models,
+              LocalAgyRuntime().root,
+              await NetworkProxy.instance.environment(),
+            ).forModel;
+      return DartCoreTransport._(
+        await AgentIsolate.spawn(options, dispatchSubagent: dispatch),
+      );
     } on Object catch (error) {
       throw ClaudeUnavailable(
         'The built-in Claude Code core could not start',

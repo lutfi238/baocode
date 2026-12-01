@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'agent_loop.dart' show SubagentDispatch;
 import 'engine.dart';
 import 'session.dart';
 
@@ -26,13 +27,14 @@ class AgentIsolate {
   static Future<AgentIsolate> spawn(
     EngineOptions options, {
     String? debugName,
+    SubagentDispatch? dispatchSubagent,
   }) async {
     final outbox = ReceivePort();
     final exits = ReceivePort();
     final errors = ReceivePort();
     final isolate = await Isolate.spawn(
       _main,
-      (outbox.sendPort, options.toJson()),
+      (outbox.sendPort, options.toJson(), dispatchSubagent),
       debugName: debugName ?? 'bao-agent',
       errorsAreFatal: false,
       onExit: exits.sendPort,
@@ -108,8 +110,8 @@ class AgentIsolate {
 
   static const _close = '__close__';
 
-  static void _main((SendPort, Map<String, Object?>) start) {
-    final (outbox, options) = start;
+  static void _main((SendPort, Map<String, Object?>, SubagentDispatch?) start) {
+    final (outbox, options, dispatchSubagent) = start;
     final inbox = ReceivePort();
     outbox.send(inbox.sendPort);
     final parsed = EngineOptions.fromJson(options);
@@ -118,7 +120,11 @@ class AgentIsolate {
     if (parsed.rootCertificates.isNotEmpty) {
       HttpOverrides.global = _MachineCertificates(parsed.rootCertificates);
     }
-    final engine = AgentEngine(parsed, send: outbox.send);
+    final engine = AgentEngine(
+      parsed,
+      send: outbox.send,
+      dispatchSubagent: dispatchSubagent,
+    );
     // Ended by the host, or on its own (`end_session`): the isolate too.
     unawaited(
       engine.done.then((_) {

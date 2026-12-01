@@ -27,6 +27,90 @@ void main() {
 
   String sentIn(ModelRequest request) => jsonEncode(request.body['messages']);
 
+  test(
+    'external subagent uses its selected model and existing tool rules',
+    () async {
+      const model = '@agy/gemini-4-hydrogen';
+      h = started = await Harness.start(
+        files: {'fixture.txt': 'unique read result'},
+        environment: {
+          'CLAUDE_CODE_SUBAGENT_MODEL': model,
+          'CLAUDE_CODE_SUBAGENT_MODEL_FORCE': '1',
+        },
+        dispatchSubagent: (selected) {
+          expect(selected, model);
+          return (request) async {
+            expect(request.tools.map((t) => t['name']), contains('Read'));
+            expect(
+              request.tools.map((t) => t['name']),
+              isNot(contains('Write')),
+            );
+            final read = await request.callTool('Read', {
+              'file_path': p.join(h.cwd, 'fixture.txt'),
+            });
+            expect(read.isError, isFalse);
+            expect(read.content.toString(), contains('unique read result'));
+            final write = await request.callTool('Write', {
+              'file_path': p.join(h.cwd, 'fixture.txt'),
+              'content': 'not allowed',
+            });
+            expect(write.isError, isTrue);
+            return 'ACP delegated report';
+          };
+        },
+      );
+      h.model.script.addAll([
+        Reply.tools([
+          (
+            'Agent',
+            {
+              'description': 'Read example fixture',
+              'prompt': 'Read fixture.txt',
+              'subagent_type': 'Explore',
+              'run_in_background': false,
+            },
+          ),
+        ]),
+        Reply.text('done'),
+      ]);
+      await h.turn('Use Explore for the fixture');
+      expect(sentIn(h.model.requests.last), contains('ACP delegated report'));
+      expect(
+        File(p.join(h.cwd, 'fixture.txt')).readAsStringSync(),
+        'unique read result',
+      );
+    },
+  );
+
+  test('external subagent cancellation prevents further tool calls', () async {
+    h = started = await Harness.start(
+      dispatchSubagent: (_) => (request) async {
+        request.cancel.cancel();
+        await request.callTool('Write', {
+          'file_path': p.join(h.cwd, 'forbidden.txt'),
+          'content': 'must not be written',
+        });
+        return 'unexpected report';
+      },
+    );
+    h.model.script.addAll([
+      Reply.tools([
+        (
+          'Agent',
+          {
+            'description': 'Cancel delegated task',
+            'prompt': 'Run a cancellable task',
+            'run_in_background': false,
+          },
+        ),
+      ]),
+      Reply.text('done'),
+    ]);
+    await h.turn('Run the subagent');
+    expect(sentIn(h.model.requests.last), contains('interrupted'));
+    expect(File(p.join(h.cwd, 'forbidden.txt')).existsSync(), isFalse);
+  });
+
   group('scheduling', () {
     test('cron expressions: fields, ranges, steps, either day', () {
       final every5 = CronExpression.parse('*/5 * * * *');
