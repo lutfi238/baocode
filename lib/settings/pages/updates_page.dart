@@ -39,10 +39,15 @@ class UpdatesSettingsPage extends StatefulWidget {
   /// not shown.
   final DiagnosticsUploader? diagnostics;
 
-  static String modeName(BuildContext context, UpdateMode mode) {
+  static String modeName(
+    BuildContext context,
+    UpdateMode mode, {
+    bool notifyOnly = false,
+  }) {
     final l10n = context.l10n;
     return switch (mode) {
-      UpdateMode.automatic => l10n.updateModeDefault,
+      UpdateMode.automatic =>
+        notifyOnly ? l10n.updateModeNotifyOnly : l10n.updateModeDefault,
       UpdateMode.manual => l10n.updateModeManual,
       UpdateMode.none => l10n.updateModeNone,
     };
@@ -105,13 +110,20 @@ class _UpdatesSettingsPageState extends State<UpdatesSettingsPage> {
     final busy =
         service?.status == UpdateStatus.checking ||
         service?.status == UpdateStatus.downloading;
-    final modeName = UpdatesSettingsPage.modeName(context, mode);
+    final notifyOnly = service?.notifyOnly ?? false;
+    final modeName = UpdatesSettingsPage.modeName(
+      context,
+      mode,
+      notifyOnly: notifyOnly,
+    );
     // The new version's, or this one's where it is the newest.
     final noted = service?.release?.manifest ?? service?.installed;
     final notes = noted?.notesFor(l10n.localeName);
     return SettingsPage(
       title: l10n.updatesSettingsTitle,
-      description: l10n.updatesSettingsDescription,
+      description: notifyOnly
+          ? l10n.updatesForkSettingsDescription
+          : l10n.updatesSettingsDescription,
       children: [
         SettingsCard(
           children: [
@@ -148,7 +160,11 @@ class _UpdatesSettingsPageState extends State<UpdatesSettingsPage> {
                 entries: () => [
                   for (final choice in UpdateMode.values)
                     IdeMenuAction(
-                      UpdatesSettingsPage.modeName(context, choice),
+                      UpdatesSettingsPage.modeName(
+                        context,
+                        choice,
+                        notifyOnly: notifyOnly,
+                      ),
                       checked: choice == mode,
                       onSelected: () => _write(choice),
                     ),
@@ -221,7 +237,10 @@ class _UpdatesSettingsPageState extends State<UpdatesSettingsPage> {
       UpdateStatus.idle => null,
       UpdateStatus.checking => l10n.updateChecking,
       UpdateStatus.upToDate => l10n.updateUpToDate,
-      UpdateStatus.available => l10n.updateAvailable(version),
+      UpdateStatus.available =>
+        service.notifyOnly
+            ? l10n.updateForkAvailable(version)
+            : l10n.updateAvailable(version),
       UpdateStatus.downloading => switch (service.progress) {
         final progress? => l10n.updateDownloadingProgress(
           version,
@@ -238,11 +257,13 @@ class _UpdatesSettingsPageState extends State<UpdatesSettingsPage> {
     if (label == null) return null;
     final problem = _problem;
     final details = [
-      if (release != null && service.isMandatory(release))
+      if (release != null && !service.notifyOnly && service.isMandatory(release))
         l10n.updateMandatory(version)
       else if (release != null &&
           service.skippedVersion == '${release.version}')
-        l10n.updateSkippedNote,
+        service.notifyOnly
+            ? l10n.updateForkSkippedNote
+            : l10n.updateSkippedNote,
       if (problem is ManualUpdateRequired)
         l10n.updateManual(problem.reason)
       else if (problem != null)
@@ -253,6 +274,16 @@ class _UpdatesSettingsPageState extends State<UpdatesSettingsPage> {
       description: details.isEmpty ? null : details.join('\n'),
       trailing: release == null
           ? null
+          : service.notifyOnly
+          ? IdeButton(
+              label: l10n.updateViewRelease,
+              secondary: true,
+              onPressed: () => unawaited(
+                widget.updates!.openUrl(
+                  UpdateController.upstreamReleaseUrl(release.version),
+                ),
+              ),
+            )
           : SettingsButtons(
               children: [
                 if (problem is ManualUpdateRequired)

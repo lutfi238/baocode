@@ -207,6 +207,7 @@ class UpdateService extends ChangeNotifier {
     DateTime Function()? now,
     this.firstCheckDelay = const Duration(seconds: 10),
     this.checkInterval = const Duration(minutes: 5),
+    this.notifyOnly = false,
   }) : manifestUrl = manifestUrl ?? Uri.parse(defaultManifestUrl),
        _mode = mode ?? (() => UpdateMode.defaultMode),
        store = store ?? MemoryUpdateStore(),
@@ -229,6 +230,10 @@ class UpdateService extends ChangeNotifier {
 
   final Duration firstCheckDelay;
   final Duration checkInterval;
+
+  /// When true (fork builds), checks upstream releases and emits [offers]
+  /// without downloading or installing official packages.
+  final bool notifyOnly;
 
   final UpdateMode Function() _mode;
   final DateTime Function() _now;
@@ -277,6 +282,7 @@ class UpdateService extends ChangeNotifier {
   /// does not download by itself (`manual`) or a version the user skipped
   /// (not downloaded, nor offered, but there to install); one mandatory.
   bool get pending {
+    if (notifyOnly) return false;
     final release = _release;
     if (release == null) return false;
     if (isMandatory(release)) return true;
@@ -287,7 +293,7 @@ class UpdateService extends ChangeNotifier {
   UpdateOffer? get offer => switch (_release) {
     final release? => UpdateOffer(
       release: release,
-      mandatory: isMandatory(release),
+      mandatory: !notifyOnly && isMandatory(release),
       downloaded: _file != null,
     ),
     null => null,
@@ -445,18 +451,21 @@ class UpdateService extends ChangeNotifier {
       : UpdateStatus.available;
 
   /// Downloads [release] in the background and offers it, unless skipped
-  /// (and not mandatory) or offered already this run.
+  /// (and not mandatory) or offered already this run. When [notifyOnly] is
+  /// true, offers immediately without downloading.
   Future<void> _downloadAndOffer(UpdateRelease release) async {
-    final mandatory = isMandatory(release);
+    final mandatory = !notifyOnly && isMandatory(release);
     if (!mandatory && store.skippedVersion == '${release.version}') return;
     if (!mandatory && _offered.contains(release.version)) return;
-    try {
-      await download();
-    } on Object catch (error) {
-      debugPrint('update: download failed: $error');
-      return;
+    if (!notifyOnly) {
+      try {
+        await download();
+      } on Object catch (error) {
+        debugPrint('update: download failed: $error');
+        return;
+      }
+      if (_disposed || _release?.version != release.version) return;
     }
-    if (_disposed || _release?.version != release.version) return;
     _offered.add(release.version);
     _offers.add(offer!);
   }
@@ -466,6 +475,11 @@ class UpdateService extends ChangeNotifier {
   /// Downloads the release found (once, however often asked), and gives
   /// the checked file's path. Throws when it fails.
   Future<String> download() {
+    if (notifyOnly) {
+      return Future.error(
+        StateError('Updates are notify-only in this fork build'),
+      );
+    }
     final release = _release;
     if (release == null) {
       return Future.error(StateError('No update to download'));
@@ -519,6 +533,9 @@ class UpdateService extends ChangeNotifier {
   /// Downloads the release if need be and gets it ready to install. Throws
   /// a [ManualUpdateRequired] where the app cannot replace itself.
   Future<PreparedUpdate> prepare() async {
+    if (notifyOnly) {
+      throw StateError('Updates are notify-only in this fork build');
+    }
     final release = _release;
     if (release == null) throw StateError('No update to install');
     final file = await download();

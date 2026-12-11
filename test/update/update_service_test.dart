@@ -391,5 +391,56 @@ void main() {
       expect('${failures.single}', contains('no shell'));
       expect(service.status, UpdateStatus.failed);
     });
+
+    testWidgets(
+      'notifyOnly: offers once without downloading or marking pending',
+      (tester) async {
+        final backend = FakeBackend(
+          manifestOf('1.2.0+12', minimumVersion: '1.1.0'),
+        );
+        final installer = FakeInstaller();
+        final store = MemoryUpdateStore();
+        final service = serviceOf(
+          backend,
+          installer: installer,
+          store: store,
+          notifyOnly: true,
+        )..start();
+        final offers = <UpdateOffer>[];
+        service.offers.listen(offers.add);
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pump();
+        expect(backend.downloads, isEmpty);
+        expect(service.status, UpdateStatus.available);
+        expect(service.pending, isFalse);
+        expect(offers, hasLength(1));
+        expect(offers.single.downloaded, isFalse);
+        expect(offers.single.mandatory, isFalse);
+        await expectLater(service.download(), throwsStateError);
+        await expectLater(service.prepare(), throwsStateError);
+
+        // Next check in the same run does not re-emit even with minimumVersion.
+        await tester.pump(const Duration(minutes: 5));
+        await tester.pump();
+        expect(offers, hasLength(1));
+
+        // Skipped version is not emitted in a fresh service.
+        service.skip(offers.single.release);
+        service.dispose();
+        final again = serviceOf(
+          backend,
+          installer: installer,
+          store: store,
+          notifyOnly: true,
+        )..start();
+        final nextOffers = <UpdateOffer>[];
+        again.offers.listen(nextOffers.add);
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pump();
+        expect(nextOffers, isEmpty);
+        expect(backend.downloads, isEmpty);
+        again.dispose();
+      },
+    );
   });
 }

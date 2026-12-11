@@ -761,8 +761,9 @@ void followSettingsFiles(SettingsFiles files) {
 }
 
 /// The app's updates (lib/update/): looked for as settings.json's
-/// `update.mode` says, from baocode.dev, installed as the app quits. None
-/// where the build does not update itself.
+/// `update.mode` says, from baocode.dev, in notify-only mode on this fork so
+/// official releases never overwrite the fork build. None where the build does
+/// not check for updates.
 UpdateController? _startUpdates(SettingsFiles files) {
   final platform = platformUpdates(
     updatesDirectory: DataDirectory.current.updatesDir,
@@ -777,6 +778,7 @@ UpdateController? _startUpdates(SettingsFiles files) {
     mode: () => UpdateMode.parse(files.settings[UpdateMode.settingKey]),
     settingsChanges: files.settings,
     store: GlobalUpdateStore(files.storage),
+    notifyOnly: true,
   )..start();
   return UpdateController(
     service: service,

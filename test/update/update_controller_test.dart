@@ -23,6 +23,7 @@ void main() {
     String manifest = '',
     UpdateMode mode = UpdateMode.automatic,
     UpdateStore? store,
+    bool notifyOnly = false,
   }) {
     backend = FakeBackend(manifest);
     installer = FakeInstaller();
@@ -31,6 +32,7 @@ void main() {
       installer: installer,
       mode: FakeModeSetting(mode),
       store: store,
+      notifyOnly: notifyOnly,
     );
     notifications = IdeNotifications();
     opened = [];
@@ -215,6 +217,39 @@ void main() {
       again();
       notifications.dispose();
       make();
+    });
+
+    test('notifyOnly offers View Release, Later, Skip without Restart', () async {
+      make(
+        manifest: manifestOf(
+          '1.2.0',
+          minimumVersion: '1.1.0',
+          notes: {'en': 'Fixes'},
+        ),
+        notifyOnly: true,
+      );
+      await controller.checkNow(notifications, l10n);
+      final offer = notifications.notifications.single;
+      expect(offer.severity, IdeSeverity.info);
+      expect(offer.message, l10n.updateForkAvailable('1.2.0'));
+      expect(labels(offer), [
+        l10n.updateViewRelease,
+        l10n.updateLater,
+        l10n.updateSkip,
+      ]);
+      expect(offer.secondary.single.label, l10n.updateReleaseNotes);
+
+      offer.primary.first.run();
+      expect(opened, [
+        Uri.parse('https://github.com/baocode-dev/baocode/releases/tag/v1.2.0'),
+      ]);
+      offer.primary[2].run();
+      expect(service.skippedVersion, '1.2.0');
+
+      expect(await controller.restartToUpdate(), isNull);
+      expect(backend.downloads, isEmpty);
+      expect(installer.prepared, isEmpty);
+      expect(quits, 0);
     });
   });
 }

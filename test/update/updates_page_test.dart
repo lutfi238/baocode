@@ -263,4 +263,41 @@ void main() {
     await show(tester, UpdatesSettingsPage(settings: settings));
     expect(find.text(l10n.diagnosticsTitle), findsNothing);
   });
+
+  testWidgets('notifyOnly shows upstream notification status without Restart', (
+    tester,
+  ) async {
+    final backend = FakeBackend(
+      manifestOf('1.2.0+12', notes: {'en': 'Faster startup.'}),
+    );
+    final service = serviceOf(backend, notifyOnly: true);
+    final opened = <Uri>[];
+    final controller = UpdateController(
+      service: service,
+      quit: () async {},
+      openUrl: (url) async => opened.add(url),
+    );
+    await show(
+      tester,
+      UpdatesSettingsPage(updates: controller, settings: settings),
+    );
+    expect(find.text(l10n.updatesForkSettingsDescription), findsOneWidget);
+    expect(
+      tester.widget<SettingsDropdown>(find.byType(SettingsDropdown)).current,
+      l10n.updateModeNotifyOnly,
+    );
+
+    await tester.tap(button(l10n.updateCheckNow));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.updateForkAvailable('1.2.0')), findsOneWidget);
+    expect(button(l10n.updateViewRelease), findsOneWidget);
+    expect(button(l10n.updateRestartNow), findsNothing);
+
+    await tester.tap(button(l10n.updateViewRelease));
+    expect(opened, [
+      Uri.parse('https://github.com/baocode-dev/baocode/releases/tag/v1.2.0'),
+    ]);
+    service.dispose();
+  });
 }

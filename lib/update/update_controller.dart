@@ -39,6 +39,10 @@ class UpdateController {
     'changelog#v${version.marketing}',
   );
 
+  static Uri upstreamReleaseUrl(AppVersion version) => Uri.parse(
+    'https://github.com/baocode-dev/baocode/releases/tag/v${version.marketing}',
+  );
+
   bool _restarting = false;
 
   /// Restart to Update: the release downloaded (if it is not yet) and made
@@ -46,7 +50,9 @@ class UpdateController {
   /// is asked for; else why it could not be: a [ManualUpdateRequired], or
   /// the error.
   Future<Object?> restartToUpdate() async {
-    if (_restarting || service.release == null) return null;
+    if (service.notifyOnly || _restarting || service.release == null) {
+      return null;
+    }
     _restarting = true;
     try {
       final PreparedUpdate update;
@@ -115,6 +121,30 @@ class UpdateController {
     final release = offer.release;
     final version = release.version.marketing;
     final hasNotes = release.manifest.notesFor(l10n.localeName) != null;
+    if (service.notifyOnly) {
+      return notifications.notify(
+        IdeSeverity.info,
+        l10n.updateForkAvailable(version),
+        sticky: true,
+        primary: [
+          IdeNotificationAction(
+            l10n.updateViewRelease,
+            () => unawaited(openUrl(upstreamReleaseUrl(release.version))),
+          ),
+          IdeNotificationAction(l10n.updateLater, () {}),
+          IdeNotificationAction(l10n.updateSkip, () => service.skip(release)),
+        ],
+        secondary: [
+          if (hasNotes)
+            IdeNotificationAction(
+              l10n.updateReleaseNotes,
+              () => unawaited(
+                openUrl(changelogUrl(release.version, l10n.localeName)),
+              ),
+            ),
+        ],
+      );
+    }
     return notifications.notify(
       offer.mandatory ? IdeSeverity.warning : IdeSeverity.info,
       offer.mandatory

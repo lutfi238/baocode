@@ -113,6 +113,7 @@ UpdateService serviceOf(
   UpdateStore? store,
   String current = '1.0.0+1',
   String? platform = 'windows-x64',
+  bool notifyOnly = false,
 }) {
   final setting = mode ?? FakeModeSetting();
   return UpdateService(
@@ -123,5 +124,6 @@ UpdateService serviceOf(
     mode: () => setting.mode,
     settingsChanges: setting,
     store: store,
+    notifyOnly: notifyOnly,
   );
 }

@@ -10,6 +10,10 @@
 - **If upstream does not have it yet:** keep and use this fork's custom implementation (`AgySubagentDispatch` in `lib/kernel/antigravity/agy_subagent_io.dart`, wired in `lib/kernel/claude_code/dart_core_transport_io.dart` and `SubagentDispatch` / `AgentLoop.runSubagentTurn` in `packages/bao_agent`).
 - **Once upstream provides an official implementation:** remove/replace our custom implementation and adopt upstream's implementation instead.
 
+## Fork Updater Policy (`notifyOnly`)
+
+- Keep `UpdateService(..., notifyOnly: true)` in `lib/main.dart` (`_startUpdates`) so release builds still check `dl.baocode.dev/releases/latest.json` and notify the user when upstream releases a new version, **without** ever downloading or installing official binaries over this fork build.
+
 ## General
 
 - Reply to the user using their current natural language.

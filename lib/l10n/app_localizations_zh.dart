@@ -7515,6 +7515,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updatesSettingsDescription => 'BaoCode 会在 baocode.dev 上检查新版本。';
 
   @override
+  String get updatesForkSettingsDescription =>
+      'BaoCode 会在 baocode.dev 检查上游新版本并提醒你。此分支构建不会自动下载或覆盖安装。';
+
+  @override
   String get updateCurrentVersion => '当前版本';
 
   @override
@@ -7537,6 +7541,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String updateAvailable(String version) {
     return 'BaoCode $version 已发布。';
+  }
+
+  @override
+  String updateForkAvailable(String version) {
+    return '上游 BaoCode $version 已发布。请同步并重新构建你的分支以更新。';
   }
 
   @override
@@ -7570,6 +7579,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateSkippedNote => '已跳过此版本：不会再提醒，但仍可在此安装。';
+
+  @override
+  String get updateForkSkippedNote => '已跳过此版本的更新提醒。';
 
   @override
   String updateFailed(String error) {
@@ -7607,6 +7619,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateReleaseNotes => '更新日志';
 
   @override
+  String get updateViewRelease => '查看发布页';
+
+  @override
   String updateReleaseNotesFor(String version) {
     return '$version 更新内容';
   }
@@ -7624,6 +7639,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateModeDefault => '自动检查并下载';
+
+  @override
+  String get updateModeNotifyOnly => '仅提醒新版本';
 
   @override
   String get updateModeManual => '仅手动检查';

@@ -12891,6 +12891,12 @@ abstract class AppLocalizations {
   /// **'BaoCode looks for new versions on baocode.dev.'**
   String get updatesSettingsDescription;
 
+  /// No description provided for @updatesForkSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'BaoCode checks baocode.dev for upstream releases to notify you. This fork build does not download or overwrite itself.'**
+  String get updatesForkSettingsDescription;
+
   /// No description provided for @updateCurrentVersion.
   ///
   /// In en, this message translates to:
@@ -12932,6 +12938,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BaoCode {version} is available.'**
   String updateAvailable(String version);
+
+  /// No description provided for @updateForkAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream BaoCode {version} is available. Sync and rebuild your fork to update.'**
+  String updateForkAvailable(String version);
 
   /// No description provided for @updateReady.
   ///
@@ -12980,6 +12992,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You skipped this version: it is not offered again, but can still be installed here.'**
   String get updateSkippedNote;
+
+  /// No description provided for @updateForkSkippedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You skipped notifications for this version.'**
+  String get updateForkSkippedNote;
 
   /// No description provided for @updateFailed.
   ///
@@ -13035,6 +13053,12 @@ abstract class AppLocalizations {
   /// **'Release Notes'**
   String get updateReleaseNotes;
 
+  /// No description provided for @updateViewRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'View Release'**
+  String get updateViewRelease;
+
   /// No description provided for @updateReleaseNotesFor.
   ///
   /// In en, this message translates to:
@@ -13064,6 +13088,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic'**
   String get updateModeDefault;
+
+  /// Update mode for fork builds: checks for upstream releases and notifies without downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify Only'**
+  String get updateModeNotifyOnly;
 
   /// Update mode: only Check for Updates.
   ///

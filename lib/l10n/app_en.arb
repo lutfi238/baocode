@@ -5567,6 +5567,7 @@
   "settingsSectionUpdates": "Updates",
   "updatesSettingsTitle": "Updates",
   "updatesSettingsDescription": "BaoCode looks for new versions on baocode.dev.",
+  "updatesForkSettingsDescription": "BaoCode checks baocode.dev for upstream releases to notify you. This fork build does not download or overwrite itself.",
   "updateCurrentVersion": "Current Version",
   "updateLastChecked": "Last checked {time}",
   "@updateLastChecked": {
@@ -5585,6 +5586,14 @@
   "updateUpToDate": "BaoCode is up to date.",
   "updateAvailable": "BaoCode {version} is available.",
   "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateForkAvailable": "Upstream BaoCode {version} is available. Sync and rebuild your fork to update.",
+  "@updateForkAvailable": {
     "placeholders": {
       "version": {
         "type": "String"
@@ -5630,6 +5639,7 @@
   "updateLater": "Later",
   "updateSkip": "Skip This Version",
   "updateSkippedNote": "You skipped this version: it is not offered again, but can still be installed here.",
+  "updateForkSkippedNote": "You skipped notifications for this version.",
   "updateFailed": "Couldn't update BaoCode: {error}",
   "@updateFailed": {
     "placeholders": {
@@ -5670,6 +5680,7 @@
   },
   "updateShowLog": "Show Install Log",
   "updateReleaseNotes": "Release Notes",
+  "updateViewRelease": "View Release",
   "updateReleaseNotesFor": "What's New in {version}",
   "@updateReleaseNotesFor": {
     "placeholders": {
@@ -5692,6 +5703,10 @@
   "updateModeDefault": "Automatic",
   "@updateModeDefault": {
     "description": "Update mode: checks at launch and every few hours, and downloads."
+  },
+  "updateModeNotifyOnly": "Notify Only",
+  "@updateModeNotifyOnly": {
+    "description": "Update mode for fork builds: checks for upstream releases and notifies without downloading."
   },
   "updateModeManual": "Manual",
   "@updateModeManual": {

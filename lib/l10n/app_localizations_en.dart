@@ -7955,6 +7955,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'BaoCode looks for new versions on baocode.dev.';
 
   @override
+  String get updatesForkSettingsDescription =>
+      'BaoCode checks baocode.dev for upstream releases to notify you. This fork build does not download or overwrite itself.';
+
+  @override
   String get updateCurrentVersion => 'Current Version';
 
   @override
@@ -7977,6 +7981,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String updateAvailable(String version) {
     return 'BaoCode $version is available.';
+  }
+
+  @override
+  String updateForkAvailable(String version) {
+    return 'Upstream BaoCode $version is available. Sync and rebuild your fork to update.';
   }
 
   @override
@@ -8011,6 +8020,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateSkippedNote =>
       'You skipped this version: it is not offered again, but can still be installed here.';
+
+  @override
+  String get updateForkSkippedNote =>
+      'You skipped notifications for this version.';
 
   @override
   String updateFailed(String error) {
@@ -8050,6 +8063,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateReleaseNotes => 'Release Notes';
 
   @override
+  String get updateViewRelease => 'View Release';
+
+  @override
   String updateReleaseNotesFor(String version) {
     return 'What\'s New in $version';
   }
@@ -8068,6 +8084,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateModeDefault => 'Automatic';
+
+  @override
+  String get updateModeNotifyOnly => 'Notify Only';
 
   @override
   String get updateModeManual => 'Manual';
