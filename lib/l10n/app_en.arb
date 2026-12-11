@@ -1428,6 +1428,8 @@
     }
   },
   "todoAllDone": "All done",
+  "todoBoardExpand": "Show the plan",
+  "todoBoardCollapse": "Hide the plan",
   "todoNone": "List empty",
   "todoAdded": "Added todo",
   "todoStarted": "Started todo",
@@ -1807,9 +1809,33 @@
   "@noticeCompactedTokens": {"placeholders": {"tokens": {"type": "String"}}},
   "noticeCompactedFromTo": "{before} → {after} tokens",
   "@noticeCompactedFromTo": {"placeholders": {"before": {"type": "String"}, "after": {"type": "String"}}},
-  "noticeKernelSwitch": "Context seamlessly handed off to {target}",
+  "noticeKernelSwitch": "Context moved losslessly from {from} to {to}",
   "@noticeKernelSwitch": {
-    "description": "Shown on the inline divider when a conversation switches between kernels (e.g. Claude Code to Antigravity ACP or back).",
+    "description": "Shown on the inline pill when a conversation switches between kernels (e.g. Claude Code to Antigravity ACP or back).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeAccountSwitch": "{target} account switched to {account}",
+  "@noticeAccountSwitch": {
+    "description": "Shown on the inline divider when a runtime switches accounts mid-conversation (e.g. remote SSH Antigravity account switch), with a masked email.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeAccountSwitchUnknown": "{target} account switched",
+  "@noticeAccountSwitchUnknown": {
+    "description": "Shown on the inline divider when a runtime switches accounts mid-conversation without a known email.",
     "placeholders": {
       "target": {
         "type": "String"

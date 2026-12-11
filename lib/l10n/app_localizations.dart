@@ -4430,6 +4430,18 @@ abstract class AppLocalizations {
   /// **'All done'**
   String get todoAllDone;
 
+  /// No description provided for @todoBoardExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the plan'**
+  String get todoBoardExpand;
+
+  /// No description provided for @todoBoardCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the plan'**
+  String get todoBoardCollapse;
+
   /// No description provided for @todoNone.
   ///
   /// In en, this message translates to:
@@ -5240,11 +5252,23 @@ abstract class AppLocalizations {
   /// **'{before} → {after} tokens'**
   String noticeCompactedFromTo(String before, String after);
 
-  /// Shown on the inline divider when a conversation switches between kernels (e.g. Claude Code to Antigravity ACP or back).
+  /// Shown on the inline pill when a conversation switches between kernels (e.g. Claude Code to Antigravity ACP or back).
   ///
   /// In en, this message translates to:
-  /// **'Context seamlessly handed off to {target}'**
-  String noticeKernelSwitch(String target);
+  /// **'Context moved losslessly from {from} to {to}'**
+  String noticeKernelSwitch(String from, String to);
+
+  /// Shown on the inline divider when a runtime switches accounts mid-conversation (e.g. remote SSH Antigravity account switch), with a masked email.
+  ///
+  /// In en, this message translates to:
+  /// **'{target} account switched to {account}'**
+  String noticeAccountSwitch(String target, String account);
+
+  /// Shown on the inline divider when a runtime switches accounts mid-conversation without a known email.
+  ///
+  /// In en, this message translates to:
+  /// **'{target} account switched'**
+  String noticeAccountSwitchUnknown(String target);
 
   /// No description provided for @activityPlanning.
   ///

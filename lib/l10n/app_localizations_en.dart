@@ -2488,6 +2488,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todoAllDone => 'All done';
 
   @override
+  String get todoBoardExpand => 'Show the plan';
+
+  @override
+  String get todoBoardCollapse => 'Hide the plan';
+
+  @override
   String get todoNone => 'List empty';
 
   @override
@@ -3009,8 +3015,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noticeKernelSwitch(String target) {
-    return 'Context seamlessly handed off to $target';
+  String noticeKernelSwitch(String from, String to) {
+    return 'Context moved losslessly from $from to $to';
+  }
+
+  @override
+  String noticeAccountSwitch(String target, String account) {
+    return '$target account switched to $account';
+  }
+
+  @override
+  String noticeAccountSwitchUnknown(String target) {
+    return '$target account switched';
   }
 
   @override
